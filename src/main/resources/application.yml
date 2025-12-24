@@ -1,0 +1,85 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: geo-agent
+
+  # 数据库配置
+  datasource:
+    url: jdbc:postgresql://111.229.177.132:5552/geo_db
+    username: postgres
+    password: your_password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # JPA配置
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  # Redis配置
+  data:
+    redis:
+      host: 111.229.177.132
+      port: 6379
+      password: 
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  # Spring AI配置
+  ai:
+    dashscope:
+      base-url: https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation
+      api-key: sk-36690807ab8f4a3f84bd816996e645c5
+      chat:
+        options:
+          model: qwen-turbo
+          temperature: 0.7
+          # 移除max-tokens属性，因为它在DashScopeChatOptions中没有setter方法
+          top-p: 0.95
+        timeout: 30000
+    vectorstore:
+      chroma:
+        url: http://111.229.177.132:8008
+        collection-name: geo_points
+
+# JWT配置
+jwt:
+  secret: geo-agent-secret-key-for-jwt-token-generation
+  expiration: 86400000 # 24小时
+
+# Swagger配置
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+# 日志配置
+logging:
+  level:
+    com.geo.agent: DEBUG
+    org.springframework.ai: DEBUG
+    reactor.netty: DEBUG
+    org.springframework.web.servlet.mvc.method.annotation.SseEmitter: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/geo-agent.log
